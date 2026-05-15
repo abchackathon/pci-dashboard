@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PCI Compliance Dashboard</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div>
+            <p class="eyebrow">Merchant status</p>
+            <h1>PCI Compliance Dashboard</h1>
+            <p id="sourceMeta" class="source-meta"></p>
+        </div>
+        <div class="header-stat">
+            <span class="header-stat-label">Latest snapshot</span>
+            <strong id="latestSnapshot">--</strong>
+        </div>
+    </header>
+
+    <main class="dashboard-shell">
+        <section class="toolbar" aria-label="Dashboard filters">
+            <label class="field field-wide">
+                <span>Search</span>
+                <input id="searchInput" type="search" placeholder="Delegate, MID, club, contact, blocker">
+            </label>
+            <label class="field">
+                <span>Scope</span>
+                <select id="scopeSelect">
+                    <option value="current">Open MIDs</option>
+                    <option value="all">All MIDs in export</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>Status</span>
+                <select id="statusSelect">
+                    <option value="all">All statuses</option>
+                    <option value="full">Fully compliant</option>
+                    <option value="partial">Partially compliant</option>
+                    <option value="none">Not compliant</option>
+                </select>
+            </label>
+            <label class="field">
+                <span>Sort</span>
+                <select id="sortSelect">
+                    <option value="risk">Lowest compliance</option>
+                    <option value="largest">Largest groups</option>
+                    <option value="name">AOC delegate</option>
+                    <option value="contact">Contact</option>
+                </select>
+            </label>
+        </section>
+
+        <section class="chatbot-panel" aria-label="Custom GPT">
+            <a class="chatbot-button" href="https://chatgpt.com/g/g-6a049160b9cc8191b029cf1818a575aa-pci-dashboard-assistant" target="_blank" rel="noopener noreferrer">
+                Ask Dashboard GPT
+            </a>
+        </section>
+
+        <section class="kpi-grid" aria-label="Current compliance summary">
+            <article class="kpi-panel">
+                <span>Total MIDs</span>
+                <strong id="metricMids">--</strong>
+            </article>
+            <article class="kpi-panel good">
+                <span>Compliant MIDs</span>
+                <strong id="metricCompliantMids">--</strong>
+            </article>
+            <article class="kpi-panel danger">
+                <span>Non-compliant MIDs</span>
+                <strong id="metricNonCompliantMids">--</strong>
+            </article>
+            <article class="kpi-panel">
+                <span>AOC groups</span>
+                <strong id="metricGroups">--</strong>
+            </article>
+            <article class="kpi-panel good">
+                <span>Fully compliant groups</span>
+                <strong id="metricFull">--</strong>
+            </article>
+            <article class="kpi-panel danger">
+                <span>Not compliant groups</span>
+                <strong id="metricNone">--</strong>
+            </article>
+            <article class="kpi-panel accent">
+                <span>MID compliance rate</span>
+                <strong id="metricRate">--</strong>
+            </article>
+        </section>
+
+        <section class="work-grid">
+            <div class="dashboard-panel table-panel">
+                <div class="panel-heading table-heading">
+                    <div>
+                        <h2>AOC Delegate Groups</h2>
+                        <p id="resultCount" class="panel-note"></p>
+                    </div>
+                    <div class="pager" id="pager"></div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>AOC delegate</th>
+                                <th>Status</th>
+                                <th>MIDs</th>
+                                <th>Contact</th>
+                                <th>Why</th>
+                            </tr>
+                        </thead>
+                        <tbody id="groupsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <aside class="dashboard-panel detail-panel" aria-label="Selected AOC delegate details">
+                <div class="detail-status" id="detailStatus"></div>
+                <h2 id="detailTitle">Select an AOC delegate</h2>
+                <p id="detailSubtitle" class="panel-note"></p>
+                <div class="detail-metrics" id="detailMetrics"></div>
+                <p id="detailReason" class="detail-reason"></p>
+                <div class="detail-section">
+                    <h3>Historic Compliance</h3>
+                    <svg id="delegateTrend" class="mini-chart" role="img" aria-label="Selected group compliance over time"></svg>
+                </div>
+                <div class="detail-section">
+                    <h3>Primary Blockers</h3>
+                    <ul id="blockerList" class="blocker-list"></ul>
+                </div>
+                <div class="detail-section">
+                    <h3>MIDs</h3>
+                    <div id="midList" class="mid-list"></div>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <script>
+        window.__dashboardAssetErrors = [];
+        window.__dashboardAssetError = function (asset) {
+            window.__dashboardAssetErrors.push(asset);
+            document.body.innerHTML = '<main class="empty-state"><h1>Dashboard file was not found</h1><p>Missing: ' + asset + '</p><p>Keep index.html, styles.css, dashboard.js, and dashboard-data.js in the same folder.</p></main>';
+        };
+    </script>
+    <script src="./dashboard-data.js" onerror="window.__dashboardAssetError('./dashboard-data.js')"></script>
+    <script src="./dashboard.js" onerror="window.__dashboardAssetError('./dashboard.js')"></script>
+</body>
+</html>

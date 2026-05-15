@@ -1,0 +1,20 @@
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Merchant snapshot exports (often sensitive / large)
+/Merchant Status/
+
+# Generated dashboard data (derived from snapshots)
+/dashboard-data.js
+
+# Generated spreadsheets/docs (often contain real data)
+*.xlsx
+*.docx
+
+# Hackathon artifacts / presentations
+/Hackathon Submission/
+*.pptx
+*.pdf
+
