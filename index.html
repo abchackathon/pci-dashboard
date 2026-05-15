@@ -142,8 +142,37 @@
             window.__dashboardAssetErrors.push(asset);
             document.body.innerHTML = '<main class="empty-state"><h1>Dashboard file was not found</h1><p>Missing: ' + asset + '</p><p>Keep index.html, styles.css, dashboard.js, and dashboard-data.js in the same folder.</p></main>';
         };
+
+        window.__loadDashboard = function () {
+            const loadScript = (src, onload, onerror) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.async = false;
+                script.onload = onload;
+                script.onerror = onerror;
+                document.body.appendChild(script);
+            };
+
+            const dataCandidates = ['./dashboard-data.js', './dashboard-data.sample.js'];
+            const tryData = (index) => {
+                if (index >= dataCandidates.length) {
+                    window.__dashboardAssetError('./dashboard-data.js');
+                    return;
+                }
+
+                const src = dataCandidates[index];
+                loadScript(
+                    src,
+                    () => loadScript('./dashboard.js', null, () => window.__dashboardAssetError('./dashboard.js')),
+                    () => tryData(index + 1)
+                );
+            };
+
+            tryData(0);
+        };
     </script>
-    <script src="./dashboard-data.js" onerror="window.__dashboardAssetError('./dashboard-data.js')"></script>
-    <script src="./dashboard.js" onerror="window.__dashboardAssetError('./dashboard.js')"></script>
+    <script>
+        window.__loadDashboard();
+    </script>
 </body>
 </html>
