@@ -39,7 +39,12 @@
     let allGroups = [];
     let filteredGroups = [];
 
-    document.addEventListener('DOMContentLoaded', init);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    }
+    else {
+        init();
+    }
 
     function init() {
         cacheElements();
