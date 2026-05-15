@@ -52,10 +52,55 @@
             </label>
         </section>
 
-        <section class="chatbot-panel" aria-label="Custom GPT">
-            <a class="chatbot-button" href="https://chatgpt.com/g/g-6a049160b9cc8191b029cf1818a575aa-pci-dashboard-assistant" target="_blank" rel="noopener noreferrer">
-                Ask Dashboard GPT
-            </a>
+        <section class="chatbot-panel" aria-label="Dashboard assistant">
+            <div class="chatbot-header">
+                <div>
+                    <h2 class="chatbot-title">Assistant</h2>
+                    <p class="panel-note">Ask questions about what you see in the dashboard.</p>
+                </div>
+                <div class="chatbot-actions">
+                    <a class="chatbot-button secondary" href="https://chatgpt.com/g/g-6a049160b9cc8191b029cf1818a575aa-pci-dashboard-assistant" target="_blank" rel="noopener noreferrer">
+                        Open ChatGPT
+                    </a>
+                </div>
+            </div>
+
+            <div class="chatbot-body">
+                <div id="chatMessages" class="chat-messages" aria-live="polite" aria-label="Chat messages"></div>
+                <form id="chatForm" class="chat-form">
+                    <label class="field chat-field">
+                        <span>Message</span>
+                        <textarea id="chatInput" placeholder="e.g. Which groups are least compliant?" rows="2"></textarea>
+                    </label>
+                    <div class="chat-form-actions">
+                        <button id="chatSend" type="submit" class="chatbot-button">Send</button>
+                    </div>
+                </form>
+
+                <details class="chat-settings">
+                    <summary>Chat settings</summary>
+                    <div class="chat-settings-grid">
+                        <label class="field">
+                            <span>Proxy endpoint</span>
+                            <input id="chatEndpoint" type="url" placeholder="https://your-proxy.example.com/chat">
+                        </label>
+                        <label class="field">
+                            <span>Include dashboard context</span>
+                            <select id="chatIncludeContext">
+                                <option value="yes">Yes</option>
+                                <option value="no">No</option>
+                            </select>
+                        </label>
+                        <div class="chat-settings-actions">
+                            <button id="chatSave" type="button" class="chatbot-button secondary">Save</button>
+                            <button id="chatClear" type="button" class="chatbot-button secondary">Clear chat</button>
+                        </div>
+                        <p class="muted chat-settings-note">
+                            GitHub Pages can’t keep secrets. Use a server-side proxy to call an LLM safely.
+                        </p>
+                    </div>
+                </details>
+            </div>
         </section>
 
         <section class="kpi-grid" aria-label="Current compliance summary">
@@ -177,5 +222,6 @@
     <script>
         window.__loadDashboard();
     </script>
+    <script src="./chat.js"></script>
 </body>
 </html>

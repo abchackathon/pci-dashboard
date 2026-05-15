@@ -173,6 +173,23 @@ button:focus {
     box-shadow: var(--shadow);
 }
 
+.chatbot-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.chatbot-title {
+    margin: 0 0 4px;
+}
+
+.chatbot-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
 .chatbot-button {
     display: inline-flex;
     min-height: 44px;
@@ -188,8 +205,111 @@ button:focus {
     cursor: pointer;
 }
 
+.chatbot-button.secondary {
+    background: #ffffff;
+    color: var(--accent);
+    border-color: #c6d0c6;
+}
+
+.chatbot-button.secondary:hover {
+    background: #f2f7f4;
+}
+
 .chatbot-button:hover {
     background: #245d85;
+}
+
+.chatbot-body {
+    margin-top: 12px;
+    display: grid;
+    gap: 12px;
+}
+
+.chat-messages {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-quiet);
+    padding: 10px;
+    max-height: 280px;
+    overflow: auto;
+}
+
+.chat-message {
+    display: flex;
+    margin-bottom: 10px;
+}
+
+.chat-message:last-child {
+    margin-bottom: 0;
+}
+
+.chat-message.user {
+    justify-content: flex-end;
+}
+
+.chat-bubble {
+    max-width: 92%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 10px 9px;
+    background: #ffffff;
+}
+
+.chat-message.user .chat-bubble {
+    background: var(--accent-soft);
+    border-color: #cfe0ee;
+}
+
+.chat-role {
+    font-size: 0.72rem;
+    font-weight: 760;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.chat-text {
+    white-space: pre-wrap;
+    line-height: 1.4;
+    font-size: 0.92rem;
+}
+
+.chat-form {
+    display: grid;
+    gap: 10px;
+}
+
+.chat-field textarea {
+    min-height: 64px;
+}
+
+.chat-form-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.chat-settings summary {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.chat-settings-grid {
+    padding-top: 12px;
+    display: grid;
+    gap: 12px;
+}
+
+.chat-settings-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.chat-settings-note {
+    margin: 0;
 }
 
 .kpi-grid {
@@ -649,6 +769,15 @@ tbody tr.selected {
 
     .chatbot-button {
         width: 100%;
+    }
+
+    .chatbot-actions {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    .chatbot-header {
+        flex-direction: column;
     }
 
     .panel-heading {

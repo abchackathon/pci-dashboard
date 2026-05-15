@@ -38,6 +38,19 @@ powershell -ExecutionPolicy Bypass -File .\scripts\Build-ComplianceData.ps1
 
 The data build reads the latest 90 days of snapshots, so it can take several minutes.
 
+## Embedded Chat (optional)
+
+The dashboard includes an embedded chat panel, but **GitHub Pages cannot safely store API keys**. To use embedded chat, you must provide a **server-side proxy endpoint** that calls an LLM and returns a reply.
+
+- **UI setting**: open “Chat settings” and set **Proxy endpoint**
+- **Expected request** (`POST` JSON):
+  - `message` (string)
+  - `context` (object|null) – redacted dashboard context sample
+- **Expected response** (`200` JSON):
+  - `reply` (string)
+
+If you don’t have a proxy endpoint, use the “Open ChatGPT” button instead.
+
 ## Custom GPT Reference Workbook
 
 Regenerate the reference spreadsheet after rebuilding `dashboard-data.js`:
