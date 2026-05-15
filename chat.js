@@ -83,14 +83,15 @@
     }
 
     function renderSystemIntro() {
-        pushSystem('Hi! To enable embedded chat, set a server-side proxy endpoint in Chat settings. If you don’t have one, use “Open ChatGPT”.');
+        pushSystem('Hi! If no proxy endpoint is configured, I can still answer basic questions using the dashboard data (demo mode). For full ChatGPT answers, set a server-side proxy endpoint in Chat settings.');
     }
 
     async function sendMessage(text) {
         pushUser(text);
 
         if (!settings.endpoint) {
-            pushSystem('No proxy endpoint configured. Open ChatGPT or set a proxy endpoint in Chat settings.');
+            const reply = localReply(text);
+            pushAssistant(reply);
             return;
         }
 
@@ -156,6 +157,168 @@
             sampleMids: sample,
             notes: 'This context is a small, redacted sample. Contact names/emails are excluded.'
         };
+    }
+
+    function localReply(text) {
+        const raw = window.COMPLIANCE_DATA || null;
+        const mids = Array.isArray(raw?.latestMids) ? raw.latestMids : [];
+        if (!mids.length) {
+            return 'I do not see any dashboard data loaded yet. If this is GitHub Pages, it should load sample data; otherwise generate `dashboard-data.js` and reload.';
+        }
+
+        const query = String(text || '').trim().toLowerCase();
+        const groups = summarizeGroups(mids);
+
+        if (/(help|what can you do|commands)/i.test(query)) {
+            return [
+                'Demo mode examples:',
+                '- "summary" (overall counts)',
+                '- "least compliant groups" (lowest compliance first)',
+                '- "top blockers" (most common reasons for non-compliance)',
+                '- "delegate DELEGATE-ALPHA" (delegate details)',
+                '',
+                'For full natural-language answers, set a proxy endpoint.'
+            ].join('\n');
+        }
+
+        if (/(summary|overview|totals|kpi)/i.test(query)) {
+            const totals = groups.reduce((acc, g) => {
+                acc.groups += 1;
+                acc.mids += g.total;
+                acc.compliant += g.compliant;
+                return acc;
+            }, { groups: 0, mids: 0, compliant: 0 });
+            const nonCompliant = totals.mids - totals.compliant;
+            const rate = totals.mids ? (totals.compliant / totals.mids) * 100 : 0;
+            return [
+                `Groups: ${formatNumber(totals.groups)}`,
+                `MIDs: ${formatNumber(totals.mids)}`,
+                `Compliant MIDs: ${formatNumber(totals.compliant)}`,
+                `Non-compliant MIDs: ${formatNumber(nonCompliant)}`,
+                `MID compliance rate: ${rate.toFixed(1)}%`
+            ].join('\n');
+        }
+
+        if (/(least compliant|lowest compliance|worst groups|riskiest)/i.test(query)) {
+            const worst = [...groups]
+                .sort((a, b) => a.rate - b.rate || b.nonCompliant - a.nonCompliant || b.total - a.total || a.delegate.localeCompare(b.delegate))
+                .slice(0, 8);
+            return [
+                'Lowest compliance groups:',
+                ...worst.map((g) => `- ${g.delegate}: ${g.compliant}/${g.total} compliant (${g.rate.toFixed(1)}%), top blockers: ${formatTopReasons(g)}`)
+            ].join('\n');
+        }
+
+        if (/(top blockers|blockers|reasons)/i.test(query)) {
+            const counts = new Map();
+            for (const g of groups) {
+                for (const [reason, count] of g.reasonCounts.entries()) {
+                    counts.set(reason, (counts.get(reason) || 0) + count);
+                }
+            }
+            const top = Array.from(counts.entries())
+                .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+                .slice(0, 8);
+            return [
+                'Top non-compliance blockers (count of affected MIDs):',
+                ...top.map(([reason, count]) => `- ${reason}: ${formatNumber(count)}`)
+            ].join('\n');
+        }
+
+        const delegateMatch = query.match(/\bdelegate\b\s+([a-z0-9._-]+)/i) || query.match(/\b([a-z0-9._-]+)\b/i);
+        if (delegateMatch) {
+            const needle = delegateMatch[1].toUpperCase();
+            const hit = groups.find((g) => String(g.delegate || '').toUpperCase() === needle);
+            if (hit) {
+                return [
+                    `Delegate: ${hit.delegate}`,
+                    `MIDs: ${formatNumber(hit.total)} | Compliant: ${formatNumber(hit.compliant)} | Non-compliant: ${formatNumber(hit.nonCompliant)} | Rate: ${hit.rate.toFixed(1)}%`,
+                    hit.topReasons.length ? `Top blockers: ${formatTopReasons(hit)}` : 'Top blockers: none'
+                ].join('\n');
+            }
+        }
+
+        return 'Demo mode: try "summary", "least compliant groups", or "top blockers". For full ChatGPT answers, set a proxy endpoint in Chat settings.';
+    }
+
+    function summarizeGroups(mids) {
+        const map = new Map();
+        for (const mid of mids) {
+            const delegate = mid.delegate || 'Unknown';
+            if (!map.has(delegate)) {
+                map.set(delegate, {
+                    delegate,
+                    total: 0,
+                    compliant: 0,
+                    nonCompliant: 0,
+                    rate: 0,
+                    reasonCounts: new Map(),
+                    topReasons: []
+                });
+            }
+            const group = map.get(delegate);
+            group.total += 1;
+            const ok = isMidCompliant(mid);
+            if (ok) {
+                group.compliant += 1;
+            }
+            else {
+                for (const reason of getMidReasons(mid)) {
+                    group.reasonCounts.set(reason, (group.reasonCounts.get(reason) || 0) + 1);
+                }
+            }
+        }
+        const output = Array.from(map.values());
+        for (const group of output) {
+            group.nonCompliant = group.total - group.compliant;
+            group.rate = group.total ? (group.compliant / group.total) * 100 : 0;
+            group.topReasons = Array.from(group.reasonCounts.entries())
+                .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+                .slice(0, 3)
+                .map(([reason, count]) => ({ reason, count }));
+        }
+        return output;
+    }
+
+    function isMidCompliant(mid) {
+        return Boolean(mid?.overallCompliance) &&
+            mid?.validationStatus === 'VALIDATED' &&
+            mid?.saqComplianceStatus === 'COMPLIANT' &&
+            (!mid?.scanRequired || mid?.scanComplianceStatus === 'COMPLIANT');
+    }
+
+    function getMidReasons(mid) {
+        if (isMidCompliant(mid)) {
+            return [];
+        }
+        const reasons = [];
+        if (mid?.validationStatus === 'VALIDATIONEXPIRED') {
+            reasons.push('Validation Expired');
+        }
+        else if (mid?.validationStatus === 'NEVERVALIDATED') {
+            reasons.push('Never Validated');
+        }
+        if (mid?.saqComplianceStatus === 'NOTCOMPLIANT') {
+            reasons.push('SAQ Not Compliant');
+        }
+        else if (mid?.saqComplianceStatus === 'PARTIALLY_COMPLIANT') {
+            reasons.push('SAQ Partially Compliant');
+        }
+        if (mid?.scanRequired && mid?.scanComplianceStatus !== 'COMPLIANT') {
+            reasons.push('Scan Not Compliant');
+        }
+        return Array.from(new Set(reasons));
+    }
+
+    function formatTopReasons(group) {
+        if (!group?.topReasons?.length) {
+            return 'none';
+        }
+        return group.topReasons.map((r) => `${r.reason} (${formatNumber(r.count)})`).join(', ');
+    }
+
+    function formatNumber(value) {
+        return new Intl.NumberFormat('en-US').format(value || 0);
     }
 
     function setBusy(isBusy) {
