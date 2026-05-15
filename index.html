@@ -153,7 +153,10 @@
                 document.body.appendChild(script);
             };
 
-            const dataCandidates = ['./dashboard-data.js', './dashboard-data.sample.js'];
+            const isGitHubPages = location.hostname.endsWith('.github.io');
+            const dataCandidates = isGitHubPages
+                ? ['./dashboard-data.sample.js', './dashboard-data.js']
+                : ['./dashboard-data.js', './dashboard-data.sample.js'];
             const tryData = (index) => {
                 if (index >= dataCandidates.length) {
                     window.__dashboardAssetError('./dashboard-data.js');
